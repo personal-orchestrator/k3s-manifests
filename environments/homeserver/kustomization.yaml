@@ -1,0 +1,12 @@
+# Home server environment; build with --enable-helm, secrets are copied by hand: see README.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - namespace.yaml
+  - ../../infra/tailscale
+  - ../../infra/nats
+  - ../../apps/ingestion
+  - ../../apps/integration-gateway
+  - ../../apps/transcription-worker
+  - ../../apps/ai-worker

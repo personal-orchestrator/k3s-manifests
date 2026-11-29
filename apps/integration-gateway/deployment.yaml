@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: integration-gateway
+  namespace: personal-orchestrator
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: integration-gateway
+  template:
+    metadata:
+      labels:
+        app: integration-gateway
+    spec:
+      containers:
+      - name: integration-gateway
+        image: localhost/local/integration-gateway:latest
+        imagePullPolicy: IfNotPresent
+        env:
+        - name: NATS_URL
+          value: "nats://nats.nats.svc.cluster.local:4222"
+        - name: GOOGLE_TOKEN_PATH
+          value: "/var/lib/google/token.json"
+        volumeMounts:
+        - name: google-token
+          mountPath: /var/lib/google
+          readOnly: true
+      volumes:
+      - name: google-token
+        secret:
+          secretName: google-token
