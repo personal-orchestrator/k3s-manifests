@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chore-tracker
+  namespace: personal-orchestrator
+spec:
+  # One process: the conversations (follow-up questions, "that's wrong") live in its memory
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: chore-tracker
+  template:
+    metadata:
+      labels:
+        app: chore-tracker
+    spec:
+      containers:
+      - name: chore-tracker
+        image: localhost/local/chore-tracker:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8000
+        resources:
+          limits:
+            memory: 256Mi
+        envFrom:
+        - secretRef:
+            name: chore-tracker-secrets  # GROQ_API_KEY, ALEXA_SKILL_ID, API_TOKEN
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        - name: kids
+          mountPath: /secrets  # kids.yaml: the girls' names and birth dates, never in git
+          readOnly: true
+      volumes:
+      - name: data
+        hostPath:
+          path: /var/lib/chore-tracker  # outside the vault, so the skill works after a reboot before pa-unlock
+          type: DirectoryOrCreate
+      - name: kids
+        secret:
+          secretName: chore-tracker-kids

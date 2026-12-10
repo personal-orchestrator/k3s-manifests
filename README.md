@@ -22,6 +22,21 @@ Secrets are not in this repo and not generated for this environment; they were c
 plus `tailscale/operator` (the operator's own Tailscale identity, so it stays the same device).
 Data is in `/var/lib/personal-orchestrator/data` on the server, as on the laptop.
 
+### chore-tracker
+The girls' chore skill (plan: `docs/plans/chore-tracker.md` in the `.github` repository). Before its first deploy:
+```bash
+sudo mkdir -p /var/lib/chore-tracker/backup        # on homeserver; outside the vault on purpose
+kubectl --kubeconfig ~/.kube/homeserver.yaml -n personal-orchestrator create secret generic chore-tracker-secrets \
+  --from-literal=GROQ_API_KEY=... --from-literal=ALEXA_SKILL_ID=amzn1.ask.skill.... --from-literal=API_TOKEN=...
+kubectl --kubeconfig ~/.kube/homeserver.yaml -n personal-orchestrator create secret generic chore-tracker-kids \
+  --from-file=kids.yaml          # names, birth dates, weekly_goals: never in git (format in the chore-tracker README)
+```
+The image is built in the `chore-tracker` repository and loaded like the others. The Funnel ingress serves `/alexa`
+only, at `https://chore-tracker.<tailnet>.ts.net/alexa`, which is the endpoint for the Alexa developer console.
+One replica with `Recreate`: conversations live in the process's memory. The nightly CronJob writes
+`/var/lib/chore-tracker/backup/chores-<date>.db`; adding that folder to the house backup (`home-automation-k3s`
+`backup.yaml`) is a separate step.
+
 ### Two things to keep in mind
 - The public name `ingestion.tailc4cbaa.ts.net` belongs to the Funnel proxy device, not to the operator. If an `ingestion`
   device already exists in the tailnet when a proxy registers, even an offline one, the new one becomes `ingestion-1`.

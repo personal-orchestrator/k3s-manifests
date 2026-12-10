@@ -10,3 +10,4 @@ resources:
   - ../../apps/integration-gateway
   - ../../apps/transcription-worker
   - ../../apps/ai-worker
+  - ../../apps/chore-tracker

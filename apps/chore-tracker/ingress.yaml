@@ -1,0 +1,24 @@
+# Public, for Alexa: /alexa only. /standings is reached inside the cluster (Home Assistant).
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: chore-tracker
+  namespace: personal-orchestrator
+  annotations:
+    tailscale.com/funnel: "true"
+spec:
+  ingressClassName: tailscale
+  tls:
+  - hosts:
+    - chore-tracker
+  rules:
+  - host: chore-tracker
+    http:
+      paths:
+      - path: /alexa
+        pathType: Prefix
+        backend:
+          service:
+            name: chore-tracker
+            port:
+              number: 80
