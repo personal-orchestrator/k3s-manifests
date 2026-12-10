@@ -31,11 +31,20 @@ kubectl --kubeconfig ~/.kube/homeserver.yaml -n personal-orchestrator create sec
 kubectl --kubeconfig ~/.kube/homeserver.yaml -n personal-orchestrator create secret generic chore-tracker-kids \
   --from-file=kids.yaml          # names, birth dates, weekly_goals: never in git (format in the chore-tracker README)
 ```
-The image is built in the `chore-tracker` repository and loaded like the others. The Funnel ingress serves `/alexa`
-only, at `https://chore-tracker.<tailnet>.ts.net/alexa`, which is the endpoint for the Alexa developer console.
-One replica with `Recreate`: conversations live in the process's memory. The nightly CronJob writes
-`/var/lib/chore-tracker/backup/chores-<date>.db`; adding that folder to the house backup (`home-automation-k3s`
-`backup.yaml`) is a separate step.
+The image is built in the `chore-tracker` repository and loaded like the others; it carries `config/catalogue.yaml`
+(chores, points, the family's goals), so a catalogue change is a rebuild, import and restart. The Funnel ingress
+serves `/alexa` only, at `https://chore-tracker.<tailnet>.ts.net/alexa`, the endpoint for the Alexa developer
+console; check that `curl -X POST <that URL> -d '{}'` gets the app's 400. `/standings` is
+`http://chore-tracker.personal-orchestrator.svc.cluster.local/standings` inside the cluster.
+
+To change `kids.yaml` (new goals) or a key: delete and recreate its Secret, then
+`kubectl ... rollout restart deploy/chore-tracker` (the app reads them at startup). For Story 1's session with the
+girls, log what Alexa heard with `kubectl ... set env deploy/chore-tracker LOG_LEVEL=DEBUG`, and remove it afterwards
+with `kubectl ... set env deploy/chore-tracker LOG_LEVEL-`: a later `apply` does not remove it, and DEBUG writes the
+girls' sentences to the pod log.
+
+The nightly CronJob writes `/var/lib/chore-tracker/backup/chores-<date>.db`; adding that folder to the house backup
+(`home-automation-k3s` `backup.yaml`) is a separate step.
 
 ### Two things to keep in mind
 - The public name `ingestion.tailc4cbaa.ts.net` belongs to the Funnel proxy device, not to the operator. If an `ingestion`

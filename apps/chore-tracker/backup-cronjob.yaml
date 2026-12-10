@@ -7,7 +7,6 @@ metadata:
 spec:
   schedule: "0 3 * * *"
   timeZone: Europe/Warsaw
-  concurrencyPolicy: Forbid
   jobTemplate:
     spec:
       template:
@@ -25,4 +24,4 @@ spec:
           - name: data
             hostPath:
               path: /var/lib/chore-tracker
-              type: Directory
+              type: DirectoryOrCreate
