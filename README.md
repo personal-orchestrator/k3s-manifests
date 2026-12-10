@@ -28,6 +28,7 @@ The girls' chore skill (plan: `docs/plans/chore-tracker.md` in the `.github` rep
 sudo mkdir -p /var/lib/chore-tracker/backup        # on homeserver; outside the vault on purpose
 kubectl --kubeconfig ~/.kube/homeserver.yaml -n personal-orchestrator create secret generic chore-tracker-secrets \
   --from-literal=GROQ_API_KEY=... --from-literal=ALEXA_SKILL_ID=amzn1.ask.skill.... --from-literal=API_TOKEN=...
+  # with Story 4b, also: --from-literal=HA_WEBHOOK_URL=http://192.168.50.242:8123/api/webhook/<id>
 kubectl --kubeconfig ~/.kube/homeserver.yaml -n personal-orchestrator create secret generic chore-tracker-kids \
   --from-file=kids.yaml          # names, birth dates, weekly_goals: never in git (format in the chore-tracker README)
 ```

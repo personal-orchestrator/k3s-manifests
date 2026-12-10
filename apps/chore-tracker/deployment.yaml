@@ -27,7 +27,7 @@ spec:
             memory: 256Mi
         envFrom:
         - secretRef:
-            name: chore-tracker-secrets  # GROQ_API_KEY, ALEXA_SKILL_ID, API_TOKEN
+            name: chore-tracker-secrets  # GROQ_API_KEY, ALEXA_SKILL_ID, API_TOKEN, and HA_WEBHOOK_URL with Story 4b
         volumeMounts:
         - name: data
           mountPath: /data
