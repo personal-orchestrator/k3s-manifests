@@ -1,0 +1,27 @@
+# A consistent copy of chores.db every night, before the house backup copies /var/lib/chore-tracker/backup
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: chore-tracker-backup
+  namespace: personal-orchestrator
+spec:
+  schedule: "0 3 * * *"
+  timeZone: Europe/Warsaw
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+          - name: backup
+            image: localhost/local/chore-tracker:latest
+            imagePullPolicy: IfNotPresent
+            command: ["python", "-m", "app.backup", "/data/chores.db", "/data/backup"]
+            volumeMounts:
+            - name: data
+              mountPath: /data
+          volumes:
+          - name: data
+            hostPath:
+              path: /var/lib/chore-tracker
+              type: DirectoryOrCreate
