@@ -38,8 +38,10 @@ serves `/alexa` only, at `https://chore-tracker.<tailnet>.ts.net/alexa`, the end
 console; check that `curl -X POST <that URL> -d '{}'` gets the app's 400. `/standings` is
 `http://chore-tracker.personal-orchestrator.svc.cluster.local/standings` inside the cluster.
 
-To change `kids.yaml` (new goals) or a key: delete and recreate its Secret, then
-`kubectl ... rollout restart deploy/chore-tracker` (the app reads them at startup). For Story 1's session with the
+To change a key, patch it in place so the others stay:
+`kubectl ... patch secret chore-tracker-secrets --type merge -p '{"stringData":{"KEY":"value"}}'`. To change
+`kids.yaml` (new goals), delete and recreate `chore-tracker-kids` from the file. Then
+`kubectl ... rollout restart deploy/chore-tracker` (the app reads both at startup). For Story 1's session with the
 girls, log what Alexa heard with `kubectl ... set env deploy/chore-tracker LOG_LEVEL=DEBUG`, and remove it afterwards
 with `kubectl ... set env deploy/chore-tracker LOG_LEVEL-`: a later `apply` does not remove it, and DEBUG writes the
 girls' sentences to the pod log.
